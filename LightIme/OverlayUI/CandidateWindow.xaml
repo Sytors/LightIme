@@ -1,0 +1,83 @@
+<Window x:Class="LightIme.OverlayUI.CandidateWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        Topmost="True"
+        ShowInTaskbar="False"
+        ShowActivated="False"
+        Focusable="False"
+        ResizeMode="NoResize"
+        SizeToContent="WidthAndHeight"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True">
+    <Border x:Name="RootCard"
+            Margin="8"
+            Background="#FAFFFFFF"
+            BorderBrush="#CBD5E1"
+            BorderThickness="1"
+            CornerRadius="10"
+            Padding="9,6,10,7">
+        <Border.Effect>
+            <DropShadowEffect Color="#440F172A"
+                              BlurRadius="14"
+                              ShadowDepth="2"
+                              Opacity="0.45" />
+        </Border.Effect>
+        <StackPanel Orientation="Vertical">
+            <DockPanel LastChildFill="False" Margin="2,0,2,4">
+                <Border x:Name="TitlePill"
+                        DockPanel.Dock="Left"
+                        Padding="5,1"
+                        CornerRadius="4"
+                        Background="#EFF6FF"
+                        VerticalAlignment="Center">
+                    <TextBlock x:Name="TitlePillText"
+                               Text="置顶推荐"
+                               FontFamily="Microsoft YaHei UI"
+                               FontSize="10"
+                               FontWeight="SemiBold"
+                               Foreground="#2563EB" />
+                </Border>
+
+                <TextBlock x:Name="PinyinText"
+                           DockPanel.Dock="Left"
+                           Margin="7,0,0,0"
+                           FontFamily="Segoe UI, Microsoft YaHei UI"
+                           FontSize="12"
+                           FontWeight="SemiBold"
+                           Foreground="#475569"
+                           VerticalAlignment="Center" />
+
+                <Border x:Name="CloudBadge"
+                        DockPanel.Dock="Left"
+                        Margin="6,0,0,0"
+                        Padding="4,0.5"
+                        CornerRadius="3"
+                        Background="#E0F2FE"
+                        Visibility="Collapsed"
+                        VerticalAlignment="Center">
+                    <TextBlock x:Name="CloudBadgeText"
+                               Text="云热词"
+                               FontFamily="Microsoft YaHei UI"
+                               FontSize="9.5"
+                               Foreground="#0369A1" />
+                </Border>
+
+                <TextBlock x:Name="HintText"
+                           DockPanel.Dock="Right"
+                           Margin="12,0,0,0"
+                           Text="Tab 上屏首选 · 忽略不打扰原输入法"
+                           FontFamily="Microsoft YaHei UI"
+                           FontSize="10"
+                           Foreground="#94A3B8"
+                           VerticalAlignment="Center" />
+            </DockPanel>
+
+            <StackPanel x:Name="CandidatesPanel"
+                        Orientation="Horizontal"
+                        VerticalAlignment="Center" />
+        </StackPanel>
+    </Border>
+</Window>

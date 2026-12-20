@@ -1,0 +1,19 @@
+# .NET build artifacts
+bin/
+obj/
+publish/
+*.user
+*.suo
+*.cache
+*.pdb
+
+# Visual Studio / Rider / VS Code
+.vs/
+.idea/
+.vscode/
+
+# Local runtime user data & personal phrases
+config.json
+userdata.db
+userdata.db-shm
+userdata.db-wal

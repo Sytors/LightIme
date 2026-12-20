@@ -1,0 +1,485 @@
+<Window x:Class="LightIme.SettingsWindow.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:LightIme.SettingsWindow"
+        Title="LightIme — 现有输入法优化伴侣"
+        Width="630"
+        Height="700"
+        MinWidth="560"
+        MinHeight="600"
+        WindowStartupLocation="CenterScreen"
+        Background="#F1F5F9"
+        FontFamily="Segoe UI, Microsoft YaHei UI"
+        UseLayoutRounding="True">
+    <Window.Resources>
+        <Style x:Key="CardStyle" TargetType="Border">
+            <Setter Property="Background" Value="White" />
+            <Setter Property="BorderBrush" Value="#E2E8F0" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="10" />
+            <Setter Property="Padding" Value="16,14" />
+            <Setter Property="Margin" Value="0,0,0,12" />
+        </Style>
+        <Style x:Key="SectionTitleStyle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="#0F172A" />
+            <Setter Property="Margin" Value="0,0,0,10" />
+        </Style>
+        <Style x:Key="PresetButtonStyle" TargetType="Button">
+            <Setter Property="Padding" Value="9,4" />
+            <Setter Property="Margin" Value="0,0,6,0" />
+            <Setter Property="Background" Value="#F8FAFC" />
+            <Setter Property="Foreground" Value="#334155" />
+            <Setter Property="BorderBrush" Value="#CBD5E1" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Cursor" Value="Hand" />
+        </Style>
+        <Style TargetType="CheckBox">
+            <Setter Property="Foreground" Value="#1E293B" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Margin" Value="0,4,0,4" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+    </Window.Resources>
+
+    <DockPanel Margin="16">
+        <!-- Header banner -->
+        <DockPanel DockPanel.Dock="Top" Margin="2,0,2,12">
+            <StackPanel DockPanel.Dock="Left">
+                <TextBlock Text="LightIme 输入法优化伴侣"
+                           FontSize="18"
+                           FontWeight="Bold"
+                           Foreground="#0F172A" />
+                <TextBlock Text="零侵入连接现有输入法 · 自由热键 · 常用语秒发 · 简拼与云热词置顶"
+                           FontSize="12"
+                           Foreground="#64748B"
+                           Margin="0,2,0,0" />
+            </StackPanel>
+            <Border x:Name="LiveModeBadge"
+                    DockPanel.Dock="Right"
+                    Padding="12,5"
+                    CornerRadius="14"
+                    Background="#2563EB"
+                    VerticalAlignment="Center"
+                    Cursor="Hand"
+                    MouseLeftButtonDown="LiveModeBadge_Click">
+                <TextBlock x:Name="LiveModeText"
+                           Text="当前：中（点此切换）"
+                           Foreground="White"
+                           FontSize="12"
+                           FontWeight="SemiBold" />
+            </Border>
+        </DockPanel>
+
+        <!-- Footer bar -->
+        <DockPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
+            <TextBlock x:Name="SaveStatusText"
+                       DockPanel.Dock="Left"
+                       Text="所有更改自动保存并立即生效"
+                       FontSize="12"
+                       Foreground="#64748B"
+                       VerticalAlignment="Center" />
+            <Button x:Name="MinimizeToTrayBtn"
+                    DockPanel.Dock="Right"
+                    Content="最小化到托盘"
+                    Padding="14,7"
+                    Background="#2563EB"
+                    Foreground="White"
+                    BorderThickness="0"
+                    FontSize="13"
+                    FontWeight="SemiBold"
+                    Cursor="Hand"
+                    Click="MinimizeToTrayBtn_Click" />
+        </DockPanel>
+
+        <!-- Tabbed Settings -->
+        <TabControl x:Name="MainTabs" Background="Transparent" BorderThickness="0">
+            <!-- TAB 1: Hotkey & Native IME Adapter -->
+            <TabItem Header=" 快捷键与输入法适配 " FontSize="13" Padding="10,6">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,10,0,0">
+                    <StackPanel>
+                        <Border Style="{StaticResource CardStyle}">
+                            <StackPanel>
+                                <TextBlock Text="自定义中/英文切换快捷键" Style="{StaticResource SectionTitleStyle}" />
+                                <TextBlock Text="点击下方录制框后按下任意单键或组合键即可绑定："
+                                           FontSize="12"
+                                           Foreground="#475569"
+                                           Margin="0,0,0,6" />
+                                <local:HotkeyRecorderBox x:Name="HotkeyRecorder" />
+
+                                <TextBlock x:Name="ConflictWarningText"
+                                           Foreground="#DC2626"
+                                           FontSize="12"
+                                           Margin="2,6,0,0"
+                                           TextWrapping="Wrap"
+                                           Visibility="Collapsed" />
+
+                                <WrapPanel Margin="0,8,0,6">
+                                    <TextBlock Text="一键预设："
+                                               FontSize="12"
+                                               Foreground="#64748B"
+                                               VerticalAlignment="Center"
+                                               Margin="0,0,6,0" />
+                                    <Button Content="CapsLock" Style="{StaticResource PresetButtonStyle}" Tag="CapsLock" Click="PresetHotkey_Click" />
+                                    <Button Content="Right Shift" Style="{StaticResource PresetButtonStyle}" Tag="RShift" Click="PresetHotkey_Click" />
+                                    <Button Content="Right Ctrl" Style="{StaticResource PresetButtonStyle}" Tag="RCtrl" Click="PresetHotkey_Click" />
+                                    <Button Content="Alt + Space" Style="{StaticResource PresetButtonStyle}" Tag="AltSpace" Click="PresetHotkey_Click" />
+                                    <Button Content="Ctrl + ;" Style="{StaticResource PresetButtonStyle}" Tag="CtrlSemicolon" Click="PresetHotkey_Click" />
+                                </WrapPanel>
+
+                                <TextBlock Text="绑定 CapsLock 时：短按切中/英文，长按（≥400ms）或 Shift + CapsLock 仍保留系统大小写锁定。"
+                                           FontSize="11.5"
+                                           Foreground="#64748B"
+                                           TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource CardStyle}">
+                            <StackPanel>
+                                <TextBlock Text="现有输入法适配与外观" Style="{StaticResource SectionTitleStyle}" />
+
+                                <Grid Margin="0,0,0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="125" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="底层切换适配方式：" FontSize="13" Foreground="#334155" VerticalAlignment="Center" />
+                                    <ComboBox x:Name="SwitchMethodCombo" Grid.Column="1" Height="30" VerticalContentAlignment="Center" SelectionChanged="SwitchMethodCombo_SelectionChanged">
+                                        <ComboBoxItem Content="智能双模式（IMM32 优先 + Shift 自动兼容，推荐）" />
+                                        <ComboBoxItem Content="仅 Win32 IMM32 原生切换（适合微软拼音）" />
+                                        <ComboBoxItem Content="转发 Shift 键切换（搜狗 / 微信 / QQ / 微软通用）" />
+                                        <ComboBoxItem Content="转发 Ctrl + Space 切换" />
+                                    </ComboBox>
+                                </Grid>
+
+                                <Grid Margin="0,0,0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="125" />
+                                        <ColumnDefinition Width="180" />
+                                        <ColumnDefinition Width="18" />
+                                        <ColumnDefinition Width="85" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="伴侣条上屏键：" FontSize="13" Foreground="#334155" VerticalAlignment="Center" />
+                                    <ComboBox x:Name="CommitKeyCombo" Grid.Column="1" Height="30" VerticalContentAlignment="Center" SelectionChanged="CommitKeyCombo_SelectionChanged">
+                                        <ComboBoxItem Content="Tab（默认推荐）" />
+                                        <ComboBoxItem Content="Right Ctrl（不占 Tab）" />
+                                        <ComboBoxItem Content="F2" />
+                                        <ComboBoxItem Content="分号 ;" />
+                                    </ComboBox>
+                                    <TextBlock Grid.Column="3" Text="浮条主题：" FontSize="13" Foreground="#334155" VerticalAlignment="Center" />
+                                    <ComboBox x:Name="ThemeModeCombo" Grid.Column="4" Height="30" VerticalContentAlignment="Center" SelectionChanged="ThemeModeCombo_SelectionChanged">
+                                        <ComboBoxItem Content="跟随系统" />
+                                        <ComboBoxItem Content="浅色" />
+                                        <ComboBoxItem Content="深色" />
+                                    </ComboBox>
+                                </Grid>
+
+                                <CheckBox x:Name="EnableCompanionCheck"
+                                          Content="启用伴侣置顶推荐条（浮于光标上方，不遮挡原输入法，支持简拼与常用语秒发）"
+                                          Click="SettingControl_Changed" />
+                                <CheckBox x:Name="EnableEngPrefixCheck"
+                                          Content="英文模式下支持「; + 触发码」触发常用语（例如敲 ;hf 再按上屏键，不误伤英文打字）"
+                                          Click="SettingControl_Changed" />
+                                <CheckBox x:Name="EnableQuickCaptureCheck"
+                                          Content="启用一键划词收藏快捷键（选中任意文字按 Ctrl + Shift + D 快速存为常用语）"
+                                          Click="SettingControl_Changed" />
+                                <CheckBox x:Name="ShowToastCheck"
+                                          Content="切换中/英文时在光标旁显示 0.6 秒自动淡出微提示（「中」/「EN」）"
+                                          Click="SettingControl_Changed" />
+                                <CheckBox x:Name="StartWithWindowsCheck"
+                                          Content="开机自动启动（静默最小化到系统托盘）"
+                                          Click="SettingControl_Changed" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource CardStyle}">
+                            <StackPanel>
+                                <TextBlock Text="窗口独立状态与自动英文场景（防中/英文反了）" Style="{StaticResource SectionTitleStyle}" />
+                                <CheckBox x:Name="EnablePerWindowCheck"
+                                          Content="按窗口记住各自的中/英文状态（如浏览器中文、代码编辑器英文互不串态）"
+                                          Click="SettingControl_Changed" />
+                                <CheckBox x:Name="EnableAutoEnglishCheck"
+                                          Content="切换到以下程序时自动切回英文并静默隐藏伴侣条（英文逗号分隔进程名）："
+                                          Click="SettingControl_Changed" />
+                                <TextBox x:Name="AutoEnglishBox"
+                                         Height="30"
+                                         Margin="0,4,0,2"
+                                         Padding="8,4"
+                                         VerticalContentAlignment="Center"
+                                         LostFocus="AutoEnglishBox_LostFocus" />
+                                <TextBlock x:Name="ConfigPathText"
+                                           FontSize="11"
+                                           Foreground="#94A3B8"
+                                           Margin="0,6,0,0"
+                                           TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- TAB 2: Quick Phrases & Lexicon Import/Export -->
+            <TabItem x:Name="PhrasesTab" Header=" 常用语与快捷短语 " FontSize="13" Padding="10,6">
+                <DockPanel Margin="0,10,0,0">
+                    <!-- Add / Edit phrase form -->
+                    <Border DockPanel.Dock="Top" Style="{StaticResource CardStyle}">
+                        <StackPanel>
+                            <DockPanel Margin="0,0,0,8">
+                                <TextBlock x:Name="PhraseFormTitle"
+                                           DockPanel.Dock="Left"
+                                           Text="添加自定义常用语（中文敲触发码 / 英文敲 ;触发码 → 一键整段秒发）"
+                                           FontSize="13.5"
+                                           FontWeight="SemiBold"
+                                           Foreground="#0F172A"
+                                           VerticalAlignment="Center" />
+                                <Button x:Name="CancelEditBtn"
+                                        DockPanel.Dock="Right"
+                                        Content="取消编辑"
+                                        Padding="8,2"
+                                        FontSize="11.5"
+                                        Background="#F8FAFC"
+                                        BorderBrush="#CBD5E1"
+                                        Foreground="#64748B"
+                                        Visibility="Collapsed"
+                                        Cursor="Hand"
+                                        Click="CancelEditBtn_Click" />
+                            </DockPanel>
+
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="95" />
+                                    <ColumnDefinition Width="8" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="8" />
+                                    <ColumnDefinition Width="86" />
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+
+                                <TextBlock Grid.Row="0" Grid.Column="0" Text="触发码 (拼音)" FontSize="11.5" Foreground="#64748B" Margin="0,0,0,3" />
+                                <TextBlock Grid.Row="0" Grid.Column="2" Text="常用语内容（支持长句、多行模板与动态变量）" FontSize="11.5" Foreground="#64748B" Margin="0,0,0,3" />
+
+                                <TextBox x:Name="NewCodeBox"
+                                         Grid.Row="1"
+                                         Grid.Column="0"
+                                         Height="34"
+                                         Padding="6,5"
+                                         VerticalContentAlignment="Center"
+                                         PreviewKeyDown="NewCodeBox_PreviewKeyDown" />
+
+                                <TextBox x:Name="NewContentBox"
+                                         Grid.Row="1"
+                                         Grid.Column="2"
+                                         MinHeight="34"
+                                         MaxHeight="74"
+                                         Padding="6,5"
+                                         TextWrapping="Wrap"
+                                         VerticalScrollBarVisibility="Auto"
+                                         VerticalContentAlignment="Center"
+                                         PreviewKeyDown="NewContentBox_PreviewKeyDown" />
+
+                                <Button x:Name="AddPhraseBtn"
+                                        Grid.Row="1"
+                                        Grid.Column="4"
+                                        Content="添加"
+                                        Height="34"
+                                        VerticalAlignment="Top"
+                                        Background="#2563EB"
+                                        Foreground="White"
+                                        BorderThickness="0"
+                                        FontWeight="SemiBold"
+                                        Cursor="Hand"
+                                        Click="AddPhraseBtn_Click" />
+
+                                <!-- Explicit hint directly under the Add button -->
+                                <TextBlock Grid.Row="2"
+                                           Grid.Column="4"
+                                           Text="按 Enter 添加"
+                                           FontSize="10.5"
+                                           Foreground="#64748B"
+                                           HorizontalAlignment="Center"
+                                           Margin="0,4,0,0" />
+
+                                <TextBlock Grid.Row="2"
+                                           Grid.Column="0"
+                                           Grid.ColumnSpan="3"
+                                           Text="变量：{date} 日期 · {time} 时间 · {datetime} 日期时间 · {clipboard} 剪贴板；Shift+Enter 换行；双击下方条目可编辑"
+                                           FontSize="11"
+                                           Foreground="#64748B"
+                                           TextWrapping="Wrap"
+                                           Margin="0,4,0,0" />
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Import / Export bar -->
+                    <Border DockPanel.Dock="Bottom" Style="{StaticResource CardStyle}" Margin="0,10,0,0" Padding="14,10">
+                        <DockPanel>
+                            <TextBlock DockPanel.Dock="Left"
+                                       Text="词库互通："
+                                       FontSize="12.5"
+                                       FontWeight="SemiBold"
+                                       Foreground="#334155"
+                                       VerticalAlignment="Center" />
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                <Button Content="导入短语 (.txt)"
+                                        Style="{StaticResource PresetButtonStyle}"
+                                        Click="ImportPhrasesBtn_Click" />
+                                <Button Content="导出搜狗/微信/QQ"
+                                        Style="{StaticResource PresetButtonStyle}"
+                                        Click="ExportStandardBtn_Click" />
+                                <Button Content="导出 RIME 词典"
+                                        Style="{StaticResource PresetButtonStyle}"
+                                        Margin="0"
+                                        Click="ExportRimeBtn_Click" />
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+
+                    <!-- Phrase List -->
+                    <Border Style="{StaticResource CardStyle}" Margin="0" Padding="10">
+                        <ListView x:Name="PhrasesListView"
+                                  BorderThickness="0"
+                                  Background="Transparent"
+                                  MouseDoubleClick="PhrasesListView_MouseDoubleClick"
+                                  ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                            <ListView.View>
+                                <GridView>
+                                    <GridViewColumn Header="触发码" Width="80" DisplayMemberBinding="{Binding TriggerCode}" />
+                                    <GridViewColumn Header="常用语内容（双击编辑）" Width="375" DisplayMemberBinding="{Binding Content}" />
+                                    <GridViewColumn Header="操作" Width="70">
+                                        <GridViewColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <Button Content="删除"
+                                                        Tag="{Binding Id}"
+                                                        Padding="8,2"
+                                                        FontSize="11.5"
+                                                        Background="#FEF2F2"
+                                                        Foreground="#DC2626"
+                                                        BorderBrush="#FECACA"
+                                                        Cursor="Hand"
+                                                        Click="DeletePhraseBtn_Click" />
+                                            </DataTemplate>
+                                        </GridViewColumn.CellTemplate>
+                                    </GridViewColumn>
+                                </GridView>
+                            </ListView.View>
+                        </ListView>
+                    </Border>
+                </DockPanel>
+            </TabItem>
+
+            <!-- TAB 3: Cloud Hot Words & Personal Frequency -->
+            <TabItem Header=" 云端热词与词频 " FontSize="13" Padding="10,6">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,10,0,0">
+                    <StackPanel>
+                        <Border Style="{StaticResource CardStyle}">
+                            <StackPanel>
+                                <TextBlock Text="联网云端常用词与排序策略" Style="{StaticResource SectionTitleStyle}" />
+
+                                <CheckBox x:Name="EnableCloudCheck"
+                                          Content="启用联网云端热词联想（异步查询 + 512 条内存缓存，断网自动降级本地词库）"
+                                          Click="SettingControl_Changed" />
+
+                                <Grid Margin="0,10,0,6">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="105" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="云端词库源：" FontSize="13" Foreground="#334155" VerticalAlignment="Center" />
+                                    <ComboBox x:Name="CloudProviderCombo" Grid.Column="1" Height="30" VerticalContentAlignment="Center" SelectionChanged="CloudProviderCombo_SelectionChanged">
+                                        <ComboBoxItem Content="Google Input Tools 拼音（默认推荐，实测可用）" />
+                                        <ComboBoxItem Content="百度云拼音（备用）" />
+                                        <ComboBoxItem Content="自定义云端 API 地址" />
+                                    </ComboBox>
+                                </Grid>
+
+                                <Grid x:Name="CustomApiRow" Margin="0,4,0,6" Visibility="Collapsed">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="105" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="自定义 URL：" FontSize="13" Foreground="#334155" VerticalAlignment="Center" />
+                                    <TextBox x:Name="CustomApiUrlBox"
+                                             Grid.Column="1"
+                                             Height="30"
+                                             Padding="6,4"
+                                             VerticalContentAlignment="Center"
+                                             ToolTip="支持 {pinyin} 占位符，兼容 Google / 百度格式或 JSON 数组"
+                                             LostFocus="CustomApiUrlBox_LostFocus" />
+                                </Grid>
+
+                                <Grid Margin="0,8,0,6">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="105" />
+                                        <ColumnDefinition Width="90" />
+                                        <ColumnDefinition Width="26" />
+                                        <ColumnDefinition Width="105" />
+                                        <ColumnDefinition Width="90" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="防抖延迟(ms)：" FontSize="12.5" Foreground="#334155" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                    <TextBox x:Name="DebounceBox" Grid.Column="1" Height="28" Padding="6,3" VerticalContentAlignment="Center" LostFocus="NumericBox_LostFocus" />
+                                    <TextBlock Grid.Column="3" Text="超时熔断(ms)：" FontSize="12.5" Foreground="#334155" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                    <TextBox x:Name="TimeoutBox" Grid.Column="4" Height="28" Padding="6,3" VerticalContentAlignment="Center" LostFocus="NumericBox_LostFocus" />
+                                </Grid>
+
+                                <!-- Plain-language explanation box for Debounce & Timeout -->
+                                <Border Background="#EFF6FF"
+                                        BorderBrush="#BFDBFE"
+                                        BorderThickness="1"
+                                        CornerRadius="6"
+                                        Padding="10,8"
+                                        Margin="0,2,0,10">
+                                    <StackPanel>
+                                        <TextBlock FontSize="11.5" Foreground="#1E40AF" TextWrapping="Wrap">
+                                            <Run FontWeight="SemiBold" Text="• 什么是防抖延迟：" />
+                                            <Run Text="你连续敲拼音时，停顿多少毫秒后才去联网查词。太小会每敲一个字母就发一次请求，推荐保持 65ms（0.065 秒），兼顾快与省流量。" />
+                                        </TextBlock>
+                                        <TextBlock FontSize="11.5" Foreground="#1E40AF" TextWrapping="Wrap" Margin="0,4,0,0">
+                                            <Run FontWeight="SemiBold" Text="• 什么是超时熔断：" />
+                                            <Run Text="联网查词最多等待多少毫秒；如果网络慢或断网超过这个时间，立刻放弃等待、无缝改用本地词库，保证打字绝不卡顿（推荐 450ms）。" />
+                                        </TextBlock>
+                                    </StackPanel>
+                                </Border>
+
+                                <Border Background="#F8FAFC" CornerRadius="6" Padding="12,10" BorderBrush="#E2E8F0" BorderThickness="1">
+                                    <DockPanel>
+                                        <StackPanel DockPanel.Dock="Left">
+                                            <TextBlock Text="置顶优先级：自定义常用语 > 个人高频词 > 云端全拼热词 > 本地常用词/简拼"
+                                                       FontSize="11.5"
+                                                       Foreground="#334155"
+                                                       FontWeight="SemiBold" />
+                                            <TextBlock x:Name="LearnedCountText"
+                                                       Text="本地 SQLite 已学习 0 条个人高频词"
+                                                       FontSize="11.5"
+                                                       Foreground="#64748B"
+                                                       Margin="0,3,0,0" />
+                                        </StackPanel>
+                                        <Button x:Name="ClearHistoryBtn"
+                                                DockPanel.Dock="Right"
+                                                Content="清空词频"
+                                                Padding="10,4"
+                                                FontSize="12"
+                                                Background="White"
+                                                BorderBrush="#CBD5E1"
+                                                Foreground="#475569"
+                                                VerticalAlignment="Center"
+                                                Cursor="Hand"
+                                                Click="ClearHistoryBtn_Click" />
+                                    </DockPanel>
+                                </Border>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+        </TabControl>
+    </DockPanel>
+</Window>
